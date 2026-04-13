@@ -1,0 +1,333 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "6a35b967-8179-4cb0-9968-67136a48cf86",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Defaulting to user installation because normal site-packages is not writeable\n",
+      "Looking in links: /usr/share/pip-wheels\n",
+      "Requirement already satisfied: gensim in /home/ddb24694-a042-4529-a90a-de192de8fe00/.local/lib/python3.12/site-packages (4.4.0)\n",
+      "Requirement already satisfied: nltk in /opt/conda/envs/anaconda-2025.12-py312/lib/python3.12/site-packages (3.9.2)\n",
+      "Requirement already satisfied: pandas in /opt/conda/envs/anaconda-2025.12-py312/lib/python3.12/site-packages (2.3.3)\n",
+      "Requirement already satisfied: numpy>=1.18.5 in /opt/conda/envs/anaconda-2025.12-py312/lib/python3.12/site-packages (from gensim) (1.26.4)\n",
+      "Requirement already satisfied: scipy>=1.7.0 in /opt/conda/envs/anaconda-2025.12-py312/lib/python3.12/site-packages (from gensim) (1.16.3)\n",
+      "Requirement already satisfied: smart_open>=1.8.1 in /home/ddb24694-a042-4529-a90a-de192de8fe00/.local/lib/python3.12/site-packages (from gensim) (7.5.1)\n",
+      "Requirement already satisfied: click in /opt/conda/envs/anaconda-2025.12-py312/lib/python3.12/site-packages (from nltk) (8.2.1)\n",
+      "Requirement already satisfied: joblib in /opt/conda/envs/anaconda-2025.12-py312/lib/python3.12/site-packages (from nltk) (1.5.2)\n",
+      "Requirement already satisfied: regex>=2021.8.3 in /opt/conda/envs/anaconda-2025.12-py312/lib/python3.12/site-packages (from nltk) (2025.9.1)\n",
+      "Requirement already satisfied: tqdm in /opt/conda/envs/anaconda-2025.12-py312/lib/python3.12/site-packages (from nltk) (4.67.1)\n",
+      "Requirement already satisfied: python-dateutil>=2.8.2 in /opt/conda/envs/anaconda-2025.12-py312/lib/python3.12/site-packages (from pandas) (2.9.0.post0)\n",
+      "Requirement already satisfied: pytz>=2020.1 in /opt/conda/envs/anaconda-2025.12-py312/lib/python3.12/site-packages (from pandas) (2025.2)\n",
+      "Requirement already satisfied: tzdata>=2022.7 in /opt/conda/envs/anaconda-2025.12-py312/lib/python3.12/site-packages (from pandas) (2025.2)\n",
+      "Requirement already satisfied: six>=1.5 in /opt/conda/envs/anaconda-2025.12-py312/lib/python3.12/site-packages (from python-dateutil>=2.8.2->pandas) (1.17.0)\n",
+      "Requirement already satisfied: wrapt in /opt/conda/envs/anaconda-2025.12-py312/lib/python3.12/site-packages (from smart_open>=1.8.1->gensim) (1.17.0)\n"
+     ]
+    }
+   ],
+   "source": [
+    "!pip install gensim nltk pandas"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "68a4cabe-2945-4319-a894-6ad506cb20cf",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stderr",
+     "output_type": "stream",
+     "text": [
+      "[nltk_data] Downloading package stopwords to\n",
+      "[nltk_data]     /home/ddb24694-a042-4529-a90a-\n",
+      "[nltk_data]     de192de8fe00/nltk_data...\n",
+      "[nltk_data]   Package stopwords is already up-to-date!\n",
+      "[nltk_data] Downloading package punkt to\n",
+      "[nltk_data]     /home/ddb24694-a042-4529-a90a-\n",
+      "[nltk_data]     de192de8fe00/nltk_data...\n",
+      "[nltk_data]   Package punkt is already up-to-date!\n",
+      "[nltk_data] Downloading package wordnet to\n",
+      "[nltk_data]     /home/ddb24694-a042-4529-a90a-\n",
+      "[nltk_data]     de192de8fe00/nltk_data...\n",
+      "[nltk_data]   Package wordnet is already up-to-date!\n"
+     ]
+    },
+    {
+     "data": {
+      "text/plain": [
+       "True"
+      ]
+     },
+     "execution_count": 2,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "# For text preprocessing\n",
+    "import nltk\n",
+    "from nltk.corpus import stopwords\n",
+    "from nltk.tokenize import word_tokenize\n",
+    "from nltk.stem import WordNetLemmatizer\n",
+    "\n",
+    "# For topic modeling\n",
+    "from gensim import corpora\n",
+    "from gensim.models import LdaModel\n",
+    "\n",
+    "# Download NLTK Resources\n",
+    "nltk.download('stopwords')\n",
+    "nltk.download('punkt')\n",
+    "nltk.download('wordnet')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "13076283-df43-4ee3-94bb-6b8b211bde7f",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "documents = [\n",
+    "    \"Rafael Nadal Joins Roger Federer in Missing U.S. Open\",\n",
+    "    \"Rafael Nadal Is Out of the Australian Open\",\n",
+    "    \"Biden Announces Virus Measures\",\n",
+    "    \"Biden's Virus Plans Meet Reality\",\n",
+    "    \"Where Biden's Virus Plan Stands\"\n",
+    "]"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "4582a8a2-c94f-4abd-992d-e85852a7f3bb",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "[['rafael', 'nadal', 'join', 'roger', 'federer', 'missing', 'open'], ['rafael', 'nadal', 'australian', 'open'], ['biden', 'announces', 'virus', 'measure'], ['biden', 'virus', 'plan', 'meet', 'reality'], ['biden', 'virus', 'plan', 'stand']]\n"
+     ]
+    }
+   ],
+   "source": [
+    "stop_words = set(stopwords.words('english'))  # Create a set of English stopwords\n",
+    "lemmatizer = WordNetLemmatizer()  # Initialize a WordNet Lemmatizer\n",
+    "\n",
+    "def preprocess_text(text):\n",
+    "    tokens = word_tokenize(text.lower())  # Tokenize & lowercase\n",
+    "    tokens = [token for token in tokens if token.isalnum()]  # Remove non-alphanumeric\n",
+    "    tokens = [token for token in tokens if token not in stop_words]  # Remove stopwords\n",
+    "    tokens = [lemmatizer.lemmatize(token) for token in tokens]  # Lemmatize\n",
+    "    return tokens  # Return tokens\n",
+    "\n",
+    "# Apply preprocessing\n",
+    "preprocessed_documents = [preprocess_text(doc) for doc in documents]\n",
+    "\n",
+    "print(preprocessed_documents)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "id": "b1ec4f36-63c6-41ba-9991-9b623c728c43",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Create a Gensim Dictionary object from the preprocessed documents\n",
+    "dictionary = corpora.Dictionary(preprocessed_documents)\n",
+    "\n",
+    "# Convert each document into bag-of-words\n",
+    "corpus = [dictionary.doc2bow(doc) for doc in preprocessed_documents]"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "id": "8363dad9-f969-425d-b614-df984ed7b2bc",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# corpus: bag-of-words representation of the documents\n",
+    "# num_topics: number of topics\n",
+    "# id2word: dictionary mapping word IDs to words\n",
+    "# passes: number of training iterations\n",
+    "\n",
+    "# Train LDA model\n",
+    "lda_model = LdaModel(corpus=corpus, num_topics=2, id2word=dictionary, passes=15)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "id": "b45fa200-1d0d-4d7d-88c1-3760285f4572",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import nltk\n",
+    "import pandas as pd\n",
+    "\n",
+    "from nltk.corpus import stopwords\n",
+    "from nltk.tokenize import word_tokenize\n",
+    "from nltk.stem import WordNetLemmatizer\n",
+    "\n",
+    "from gensim import corpora\n",
+    "from gensim.models import LdaModel"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "id": "f65c0514-bb92-456d-8bb0-ea24624a8dac",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "df = pd.DataFrame({\n",
+    "    \"Article\": documents,\n",
+    "    \"Topic\": article_labels\n",
+    "})"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 10,
+   "id": "28d3f7ba-2f0c-460e-b467-4ce796c20ba1",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Table with Articles and Topic:\n",
+      "                                             Article  Topic\n",
+      "0  Rafael Nadal Joins Roger Federer in Missing U....      0\n",
+      "1         Rafael Nadal Is Out of the Australian Open      0\n",
+      "2                     Biden Announces Virus Measures      1\n",
+      "3                   Biden's Virus Plans Meet Reality      1\n",
+      "4                    Where Biden's Virus Plan Stands      1\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "# empty list to store dominant topic labels\n",
+    "article_labels = []\n",
+    "\n",
+    "# iterate over each processed document\n",
+    "for i, doc in enumerate(preprocessed_documents):\n",
+    "    \n",
+    "    # convert to bag-of-words\n",
+    "    bow = dictionary.doc2bow(doc)\n",
+    "    \n",
+    "    # get topic probabilities\n",
+    "    topics = lda_model.get_document_topics(bow)\n",
+    "    \n",
+    "    # get dominant topic (highest probability)\n",
+    "    dominant_topic = max(topics, key=lambda x: x[1])[0]\n",
+    "    \n",
+    "    # append to list\n",
+    "    article_labels.append(dominant_topic)\n",
+    "\n",
+    "# Create DataFrame\n",
+    "df = pd.DataFrame({\n",
+    "    \"Article\": documents,\n",
+    "    \"Topic\": article_labels\n",
+    "})\n",
+    "\n",
+    "# Print result\n",
+    "print(\"Table with Articles and Topic:\")\n",
+    "print(df)\n",
+    "print()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "id": "8bb736e2-7627-442e-867b-b6cb5b592223",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Top Terms for Each Topic:\n",
+      "Topic 0:\n",
+      "- \"open\" (weight: 0.131)\n",
+      "- \"rafael\" (weight: 0.131)\n",
+      "- \"nadal\" (weight: 0.131)\n",
+      "- \"missing\" (weight: 0.079)\n",
+      "- \"join\" (weight: 0.079)\n",
+      "- \"roger\" (weight: 0.079)\n",
+      "- \"federer\" (weight: 0.079)\n",
+      "- \"australian\" (weight: 0.078)\n",
+      "- \"biden\" (weight: 0.027)\n",
+      "- \"stand\" (weight: 0.027)\n",
+      "\n",
+      "Topic 1:\n",
+      "- \"virus\" (weight: 0.166)\n",
+      "- \"biden\" (weight: 0.166)\n",
+      "- \"plan\" (weight: 0.119)\n",
+      "- \"reality\" (weight: 0.071)\n",
+      "- \"meet\" (weight: 0.071)\n",
+      "- \"announces\" (weight: 0.071)\n",
+      "- \"measure\" (weight: 0.071)\n",
+      "- \"stand\" (weight: 0.071)\n",
+      "- \"australian\" (weight: 0.024)\n",
+      "- \"nadal\" (weight: 0.024)\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "# Print the top terms for each topic\n",
+    "print(\"Top Terms for Each Topic:\")\n",
+    "\n",
+    "for idx, topic in lda_model.print_topics():\n",
+    "    print(f\"Topic {idx}:\")\n",
+    "    \n",
+    "    terms = [term.strip() for term in topic.split(\"+\")]\n",
+    "    \n",
+    "    for term in terms:\n",
+    "        weight, word = term.split(\"*\")\n",
+    "        print(f\"- {word.strip()} (weight: {weight.strip()})\")\n",
+    "    \n",
+    "    print()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "8d620690-371d-40af-a705-91aab8f82d81",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "anaconda-2025.12-py312",
+   "language": "python",
+   "name": "conda-env-anaconda-2025.12-py312-py"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.12.12"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
